@@ -1,0 +1,42 @@
+[project]
+name = "organizer"
+version = "0.1.0"
+description = "Outlook + LLM productivity app with in-app task management"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "pywin32>=306",
+    "apscheduler>=3.10.4",
+    "html2text>=2024.2.26",
+    "winotify>=1.1.0",
+    "cryptography>=42.0.0",
+    "httpx>=0.27.0",
+    "openai>=1.12.0",
+    "anthropic>=0.18.0",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "respx>=0.20.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+organizer = "backend.src.main:main"
+
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

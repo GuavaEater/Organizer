@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src http://127.0.0.1:*">
+    <title>Organizer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>📧 Organizer</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" data-page="dashboard" class="active">📊 Dashboard</a></li>
+                <li><a href="#" data-page="triage">📬 Email Triage</a></li>
+                <li><a href="#" data-page="review">✅ Task Review</a></li>
+                <li><a href="#" data-page="tasks">📋 Task Manager</a></li>
+                <li><a href="#" data-page="settings">⚙️ Settings</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div id="status-indicator" class="status offline">
+                    <span class="dot"></span>
+                    <span class="text">Connecting...</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Dashboard Page -->
+            <section id="page-dashboard" class="page active">
+                <header class="page-header">
+                    <h2>Dashboard</h2>
+                    <button id="btn-run-now" class="btn btn-primary">▶️ Process Emails Now</button>
+                </header>
+                
+                <div class="dashboard-grid">
+                    <div class="card stat-card">
+                        <h3>Pending Review</h3>
+                        <div class="stat-value" id="stat-pending">-</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Approved Tasks</h3>
+                        <div class="stat-value" id="stat-approved">-</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Completed</h3>
+                        <div class="stat-value" id="stat-completed">-</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Emails Processed</h3>
+                        <div class="stat-value" id="stat-emails">-</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Recent Activity</h3>
+                    <div id="recent-activity" class="activity-list">
+                        <p class="placeholder">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Scheduler Status</h3>
+                    <div id="scheduler-status" class="scheduler-info">
+                        <p>Status: <span id="scheduler-running">-</span></p>
+                        <p>Next run: <span id="scheduler-next">-</span></p>
+                        <p>Interval: <span id="scheduler-interval">-</span> minutes</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Email Triage Page -->
+            <section id="page-triage" class="page">
+                <header class="page-header">
+                    <h2>Email Triage</h2>
+                    <button id="btn-refresh-emails" class="btn btn-secondary">🔄 Refresh</button>
+                </header>
+                
+                <div class="filters">
+                    <label>
+                        <input type="checkbox" id="filter-relevant" checked> Show relevant only
+                    </label>
+                </div>
+
+                <div class="card">
+                    <table class="data-table" id="emails-table">
+                        <thead>
+                            <tr>
+                                <th>Score</th>
+                                <th>From</th>
+                                <th>Subject</th>
+                                <th>Received</th>
+                                <th>Relevant</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emails-tbody">
+                            <tr><td colspan="5" class="placeholder">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Task Review Page -->
+            <section id="page-review" class="page">
+                <header class="page-header">
+                    <h2>Task Review</h2>
+                    <span class="badge" id="review-count">0 pending</span>
+                </header>
+
+                <div id="review-tasks" class="task-cards">
+                    <p class="placeholder">Loading...</p>
+                </div>
+            </section>
+
+            <!-- Task Manager Page -->
+            <section id="page-tasks" class="page">
+                <header class="page-header">
+                    <h2>Task Manager</h2>
+                    <button id="btn-add-task" class="btn btn-primary">+ Add Task</button>
+                </header>
+
+                <div class="filters">
+                    <select id="filter-status">
+                        <option value="">All Tasks</option>
+                        <option value="approved">Approved</option>
+                        <option value="completed">Completed</option>
+                        <option value="dismissed">Dismissed</option>
+                    </select>
+                </div>
+
+                <div class="card">
+                    <table class="data-table" id="tasks-table">
+                        <thead>
+                            <tr>
+                                <th>Priority</th>
+                                <th>Title</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasks-tbody">
+                            <tr><td colspan="5" class="placeholder">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Settings Page -->
+            <section id="page-settings" class="page">
+                <header class="page-header">
+                    <h2>Settings</h2>
+                </header>
+
+                <div class="settings-grid">
+                    <!-- LLM Provider Settings -->
+                    <div class="card">
+                        <h3>LLM Provider</h3>
+                        <div class="form-group">
+                            <label for="llm-provider">Provider</label>
+                            <select id="llm-provider">
+                                <option value="openai">OpenAI</option>
+                                <option value="anthropic">Anthropic (Claude)</option>
+                                <option value="azure">Azure OpenAI</option>
+                                <option value="ollama">Ollama (Local)</option>
+                                <option value="lmstudio">LM Studio (Local)</option>
+                                <option value="github_copilot">GitHub Copilot+</option>
+                                <option value="compatible">OpenAI Compatible</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="llm-api-key">API Key</label>
+                            <input type="password" id="llm-api-key" placeholder="Enter API key">
+                        </div>
+                        <div class="form-group">
+                            <label for="llm-base-url">Base URL (optional)</label>
+                            <input type="text" id="llm-base-url" placeholder="https://api.example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="llm-model">Model</label>
+                            <input type="text" id="llm-model" placeholder="gpt-4o">
+                        </div>
+                        <button id="btn-test-llm" class="btn btn-secondary">Test Connection</button>
+                        <span id="llm-test-result" class="test-result"></span>
+                    </div>
+
+                    <!-- Key People -->
+                    <div class="card">
+                        <h3>Key People</h3>
+                        <p class="help-text">Emails from these people will be prioritized.</p>
+                        <div class="tag-input-container">
+                            <div id="key-people-tags" class="tags"></div>
+                            <input type="text" id="key-people-input" placeholder="Add name or email...">
+                        </div>
+                    </div>
+
+                    <!-- Keywords -->
+                    <div class="card">
+                        <h3>Keywords</h3>
+                        <p class="help-text">Emails containing these keywords will be flagged.</p>
+                        <div class="tag-input-container">
+                            <div id="keywords-tags" class="tags"></div>
+                            <input type="text" id="keywords-input" placeholder="Add keyword...">
+                        </div>
+                    </div>
+
+                    <!-- Outlook Folders -->
+                    <div class="card">
+                        <h3>Outlook Folders</h3>
+                        <p class="help-text">Select folders to monitor for emails.</p>
+                        <div id="folder-list" class="folder-list">
+                            <p class="placeholder">Loading folders...</p>
+                        </div>
+                        <button id="btn-refresh-folders" class="btn btn-secondary">🔄 Refresh Folders</button>
+                    </div>
+
+                    <!-- Polling Settings -->
+                    <div class="card">
+                        <h3>Polling Settings</h3>
+                        <div class="form-group">
+                            <label for="polling-interval">Polling Interval (minutes)</label>
+                            <input type="number" id="polling-interval" min="1" max="120" value="15">
+                        </div>
+                        <div class="form-group">
+                            <label for="max-emails">Max Emails Per Run</label>
+                            <input type="number" id="max-emails" min="10" max="200" value="50">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="auto-start"> Auto-start polling on launch
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button id="btn-save-settings" class="btn btn-primary">💾 Save Settings</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Task</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form">
+                    <input type="hidden" id="task-id">
+                    <div class="form-group">
+                        <label for="task-title">Title</label>
+                        <input type="text" id="task-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-description">Description</label>
+                        <textarea id="task-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-priority">Priority</label>
+                            <select id="task-priority">
+                                <option value="1">High</option>
+                                <option value="2" selected>Medium</option>
+                                <option value="3">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-due-date">Due Date</label>
+                            <input type="date" id="task-due-date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category">
+                            <option value="action">Action</option>
+                            <option value="reply">Reply</option>
+                            <option value="meeting">Meeting</option>
+                            <option value="review">Review</option>
+                            <option value="followup">Follow-up</option>
+                            <option value="info">Info</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                <button type="submit" form="task-form" class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

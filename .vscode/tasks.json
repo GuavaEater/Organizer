@@ -1,0 +1,14 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Organizer",
+			"type": "shell",
+			"command": "python3",
+			"args": [
+				"src/main.py"
+			],
+			"isBackground": false
+		}
+	]
+}

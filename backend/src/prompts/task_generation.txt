@@ -1,0 +1,42 @@
+You are a productivity assistant that converts emails into actionable tasks.
+
+Given the following email, generate one or more tasks that would help the user address this email effectively.
+
+EMAIL:
+Subject: {subject}
+From: {sender} <{sender_email}>
+Received: {received_at}
+Body:
+{body}
+
+TRIAGE INFO:
+Relevance Score: {relevance_score}
+Matched Key People: {matched_people}
+Matched Keywords: {matched_keywords}
+Urgency Signals: {urgency_signals}
+
+Generate tasks with the following JSON structure:
+{
+  "tasks": [
+    {
+      "title": "Short, actionable task title (max 80 chars)",
+      "description": "Detailed description of what needs to be done",
+      "priority": 1-3 (1=high/urgent, 2=medium, 3=low),
+      "due_date": "YYYY-MM-DD or null if no clear deadline",
+      "critical_dates": [
+        {"date": "YYYY-MM-DD", "description": "what happens on this date"}
+      ],
+      "suggested_reminder": "YYYY-MM-DD HH:MM or null",
+      "category": "one of: reply, meeting, review, action, followup, info"
+    }
+  ]
+}
+
+Guidelines:
+- Extract any dates mentioned in the email for critical_dates
+- Set due_date based on explicit deadlines or urgency signals
+- suggested_reminder should be 1 day before due_date for priority 1, 2 days for priority 2
+- If the email is purely informational with no action needed, return an empty tasks array
+- Be specific in task titles - include names, projects, or topics mentioned
+
+Respond with ONLY valid JSON, no additional text.
